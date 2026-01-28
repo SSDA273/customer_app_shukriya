@@ -67,28 +67,46 @@ flatFee =productModel.fee!.feeFlat;
         _isResultAvailable = _exchangeHouseModel?.result?.isEmpty ?? true;
 
         print("isResultAvailable $_isResultAvailable");
+        
+        // ============================================
+        // ✅ ENHANCED ERROR HANDLING
+        // Check if we have valid data
+        // ============================================
         if (_isResultAvailable == false && 
             _exchangeHouseModel?.result?.isNotEmpty == true &&
             _exchangeHouseModel!.result![0].products?.isNotEmpty == true) {
           _totalExchangeHouseLength = _exchangeHouseModel!.result![0].products!.length;
           selectExchangeHouse(_exchangeHouseModel!.result![0].products!.first);
           _productModel = _exchangeHouseModel!.result![0].products!.first;
-          print("Total Exchange Length $_totalExchangeHouseLength");
+          print("✅ Total Exchange Length $_totalExchangeHouseLength");
         } else {
+          // ============================================
+          // API returned empty result
+          // ============================================
           _totalExchangeHouseLength = 0;
+          _exchangeHouseModel = null;
+          _isResultAvailable = true;
+          print("⚠️ Exchange house API returned empty or invalid result");
         }
       } else {
+        // ============================================
+        // API returned null
+        // ============================================
         _exchangeHouseModel = null;
         _isResultAvailable = true;
         _totalExchangeHouseLength = 0;
-        print("Exchange house API returned null data");
+        print("⚠️ Exchange house API returned null data - Using fallback");
       }
       
       print("total length $_totalExchangeHouseLength");
       isLoading = false;
       notifyListeners();
     } catch (error) {
-      print("Exchange house API error: $error");
+      // ============================================
+      // ✅ IMPROVED ERROR HANDLING
+      // Log errors and set safe defaults
+      // ============================================
+      print("❌ Exchange house API error: $error");
       _exchangeHouseModel = null;
       _isResultAvailable = true;
       _totalExchangeHouseLength = 0;

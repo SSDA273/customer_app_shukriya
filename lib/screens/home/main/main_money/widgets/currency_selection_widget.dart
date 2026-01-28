@@ -571,13 +571,25 @@ class CurrencySelectionWidget extends HookWidget {
                               convertedAmount = 0.0;
                             }
                             
-                            // Update the receive amount
+                            // ============================================
+                            // ✅ NEW - Update the beneficiary model with all values
+                            // This is critical for validation when user clicks Send button
+                            // ============================================
+                            selectedBeneficiary.setSendAmount = sendAmount;
+                            selectedBeneficiary.setExchangeRate = exchangeRate;
+                            selectedBeneficiary.setReceiveAmount = convertedAmount;
+                            
+                            // Update the receive amount UI textfield
                             receiveMoneyController.text = amountFormatter.format(convertedAmount);
                             print("✅ Conversion: $sendAmount $from → $convertedAmount $to (Exchange Rate: $exchangeRate)");
+                            print("✅ Updated Model - SendAmount: $sendAmount, ExchangeRate: $exchangeRate, ReceiveAmount: $convertedAmount");
                             
                           } catch (e) {
                             print("❌ Conversion Error: $e");
                             receiveMoneyController.text = "0.00";
+                            // Reset model values on error
+                            selectedBeneficiary.setSendAmount = 0;
+                            selectedBeneficiary.setReceiveAmount = 0;
                           }
                           
                           // ============================================
@@ -598,7 +610,11 @@ class CurrencySelectionWidget extends HookWidget {
                           */
                         }else{
                           receiveMoneyController.text="0.00";
-                          selectedBeneficiary.setTransferFee =0.00;
+                          // ============================================
+                          // ✅ Reset model when amount is cleared
+                          // ============================================
+                          selectedBeneficiary.setSendAmount = 0;
+                          selectedBeneficiary.setReceiveAmount = 0;
                         }
                         // if (selectedBeneficiary.getReceiveAmount <= 0) {
                         //   receiveMoneyController.text = "";

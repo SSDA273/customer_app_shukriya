@@ -143,16 +143,34 @@ class MainBillsWidget extends StatelessWidget {
                 padding: EdgeInsets.only(left: AppPadding.p16.w),
                 itemCount: data.getTotalLength,
                 itemBuilder: (context, index) {
-                  final product =
-                  data.getBillersList!.result![index].productId!;
+                  // ============================================
+                  // ✅ NULL SAFETY FIX - Check if productId exists
+                  // ============================================
+                  // ORIGINAL CODE (Commented - keeping for reference)
+                  // final product = data.getBillersList!.result![index].productId!;
+                  
+                  final product = data.getBillersList!.result![index].productId;
+                  
+                  // Skip rendering if productId is null
+                  if (product == null) {
+                    print("⚠️ Product is null for biller at index $index - skipping render");
+                    return const SizedBox.shrink();
+                  }
+                  
                   return InkWell(
                       onTap: () {
                         // todo: dynamic textfield
                         // Navigator.of(context).push(MaterialPageRoute(builder: (context)=>PayBillerScreen(
                         //   productModel: data.getBillersList!.result![index].productId!,
                         //   title: data.getBillersList!.result![index].billerName.toString())));
-                        if (product.configurations!.shortcode ==
-                            'MBR') {
+                        
+                        // ============================================
+                        // ✅ NULL SAFETY FIX - Check configurations
+                        // ============================================
+                        // ORIGINAL CODE (Commented)
+                        // if (product.configurations!.shortcode == 'MBR') {
+                        
+                        if (product.configurations != null && product.configurations!.shortcode == 'MBR') {
                           print(data.getBillersList!.result![index].serviceID);
                           selectBiller.selectedBiller(
                               data.getBillersList!.result![index]);
@@ -166,7 +184,14 @@ class MainBillsWidget extends StatelessWidget {
                               //   type: "billers",
                               // )
                           ));
+                        } else if (product.configurations == null) {
+                          // Configurations is null - cannot proceed
+                          print("⚠️ Product configurations is null - cannot determine bill type");
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(content: Text("Bill configuration not available")),
+                          );
                         } else {
+                          // Non-MBR biller
                           // Navigator.of(context).push(MaterialPageRoute(
                           //     builder: (context) =>
                           //         ElectricityBillDetailsScreen(
@@ -197,10 +222,31 @@ class MainBillsWidget extends StatelessWidget {
                                   border: Border.all(
                                       color: Color(0xFFCFCFCF),
                                       width: 1),
-                                  image: DecorationImage(
-                                    image: NetworkImage(
-                                        "${AppAPI.baseUrl}/files?key=${data.getBillersList!.result![index].productId!.logo.toString()}"),
-                                  )),
+                                  // ============================================
+                                  // ✅ NULL SAFETY FIX - Check logo before using
+                                  // ============================================
+                                  // ORIGINAL CODE (Commented)
+                                  // image: DecorationImage(
+                                  //   image: NetworkImage(
+                                  //     "${AppAPI.baseUrl}/files?key=${data.getBillersList!.result![index].productId!.logo.toString()}"),
+                                  // )),
+                                  
+                                  image: (product.logo != null && product.logo!.isNotEmpty)
+                                      ? DecorationImage(
+                                        image: NetworkImage(
+                                            "${AppAPI.baseUrl}/files?key=${product.logo}"),
+                                        fit: BoxFit.cover,
+                                      )
+                                      : null,
+                                  color: (product.logo == null || product.logo!.isEmpty)
+                                      ? const Color(0xFFF5F5F5)
+                                      : null),
+                              // Fallback icon if no image available
+                              child: (product.logo == null || product.logo!.isEmpty)
+                                  ? const Icon(Icons.image_not_supported, 
+                                      color: Colors.grey, 
+                                      size: 32)
+                                  : null,
                             ),
                             const SizedBox(
                               height: 6,

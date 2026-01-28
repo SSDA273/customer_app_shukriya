@@ -30,12 +30,20 @@ class PayRemittanceNotifier extends ChangeNotifier {
     required double creditAmount,
     required double totalFee,
     String? notes,
+    // ✅ NEW - Additional required fields for payment processing
+    required String transactionId,
+    required String otp,
+    required String purposeCodeValue,
+    required String purposeCodeDescription,
+    required String remittanceSourceValue,
+    required String remittanceSourceDescription,
   }) async {
     final feeCalculation =
     Provider.of<FeeCalculationNotifier>(context, listen: false);
     try {
       final customerId = await _cacheService.readCache(key: "customerId");
       print("Customer Id is $customerId");
+      // ✅ NEW - Pass all required fields to API
       final data = await _payRemittanceAPI.payRemittance(
         creditAmount: creditAmount,
         creditAmountCurrency: creditAmountCurrency,
@@ -52,6 +60,13 @@ class PayRemittanceNotifier extends ChangeNotifier {
         narrative: narrative,
         purpose: purpose,
         source: source,
+        // ✅ NEW - Pass new required fields
+        transactionId: transactionId,
+        otp: otp,
+        purposeCodeValue: purposeCodeValue,
+        purposeCodeDescription: purposeCodeDescription,
+        remittanceSourceValue: remittanceSourceValue,
+        remittanceSourceDescription: remittanceSourceDescription,
       );
       final statusCode = data["statusCode"];
       final message = data["message"];

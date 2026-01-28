@@ -23,6 +23,13 @@ class PayRemittanceAPI {
     required String feeFxId,
     required String serviceId,
     String? notes,
+    // ✅ NEW - Additional required fields for payment processing
+    required String transactionId,
+    required String otp,
+    required String purposeCodeValue,
+    required String purposeCodeDescription,
+    required String remittanceSourceValue,
+    required String remittanceSourceDescription,
   }) async {
     const String subUrl = "/remittance";
     const String uri = AppAPI.baseUrl + subUrl;
@@ -44,7 +51,14 @@ class PayRemittanceAPI {
       "remittance_source": source,
       "channel": "mobile",
       "fee_fx_id":feeFxId,
-      "vat_amount":vatAmount
+      "vat_amount":vatAmount,
+      // ✅ NEW - Additional required fields in request body
+      "transaction_id": transactionId,
+      "otp": otp,
+      "purpose_code_value": purposeCodeValue,
+      "purpose_code_description": purposeCodeDescription,
+      "remittance_source_value": remittanceSourceValue,
+      "remittance_source_description": remittanceSourceDescription,
     });
     final response = await Api().dio.post(
       uri,

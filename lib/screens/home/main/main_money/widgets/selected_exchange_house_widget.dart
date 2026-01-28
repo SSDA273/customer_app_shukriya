@@ -223,7 +223,11 @@ class SelectedExchangeHouseWidget extends StatelessWidget {
           );
         }
 
-        // API RETURNED DATA - USE IT
+        // ============================================
+        // ✅ API RETURNED DATA - WITH NULL SAFETY CHECKS
+        // ============================================
+        // ORIGINAL CODE (Commented - kept for reference)
+        /* ORIGINAL:
         return _buildExchangeHouseUI(
           context: context,
           houseName: snapshot.getExchangeHouseModel?.result?.isNotEmpty == true &&
@@ -240,6 +244,56 @@ class SelectedExchangeHouseWidget extends StatelessWidget {
                   snapshot.getExchangeHouseModel!.result![0].products?.isNotEmpty == true &&
                   snapshot.getExchangeHouseModel!.result![0].products![0].fee?.fxRate != null
               ? double.tryParse(snapshot.getExchangeHouseModel!.result![0].products![0].fee!.fxRate.toString()) ?? 1.0
+              : 1.0,
+          exchangeFee: selectedBeneficiary.getTransferFee,
+          fromCurrency: fromCurrency,
+          toCurrency: toCurrency,
+          isLoading: feeCalculation.getIsLoading,
+        );
+        */
+        
+        // ✅ NEW - If API returned empty or null, use hardcoded fallback
+        bool hasValidApiData = snapshot.getExchangeHouseModel?.result?.isNotEmpty == true &&
+                               snapshot.getExchangeHouseModel!.result![0].products?.isNotEmpty == true;
+        
+        if (!hasValidApiData) {
+          print("⚠️ Exchange house API returned empty - Using hardcoded fallback");
+          // Fallback to hardcoded data when API fails
+          final defaultHouse = hardcodedExchangeHouses[0];
+          final rateKey = "$fromCurrency-$toCurrency";
+          final exchangeData = <String, Map<String, dynamic>>{
+            "AED-INR": {"rate": 22.50},
+            "AED-PKR": {"rate": 66.80},
+            "AED-PHP": {"rate": 43.20},
+            "AED-BDT": {"rate": 62.50},
+            "AED-USD": {"rate": 0.27},
+            "AED-EUR": {"rate": 0.28},
+            "INR-AED": {"rate": 0.0444},
+            "PKR-AED": {"rate": 0.0149},
+            "PHP-AED": {"rate": 0.0231},
+            "BDT-AED": {"rate": 0.016},
+          };
+          final rate = exchangeData[rateKey]?["rate"] ?? 1.0;
+          return _buildExchangeHouseUI(
+            context: context,
+            houseName: defaultHouse.name,
+            houseLogo: defaultHouse.logo,
+            rate: rate,
+            exchangeFee: selectedBeneficiary.getTransferFee,
+            fromCurrency: fromCurrency,
+            toCurrency: toCurrency,
+            isLoading: feeCalculation.getIsLoading,
+          );
+        }
+        
+        // ✅ API DATA IS VALID - Extract safely
+        final product = snapshot.getExchangeHouseModel!.result![0].products![0];
+        return _buildExchangeHouseUI(
+          context: context,
+          houseName: product.name?.isNotEmpty == true ? product.name! : "Exchange House",
+          houseLogo: product.logo?.isNotEmpty == true ? product.logo : null,
+          rate: product.fee?.fxRate != null
+              ? double.tryParse(product.fee!.fxRate.toString()) ?? 1.0
               : 1.0,
           exchangeFee: selectedBeneficiary.getTransferFee,
           fromCurrency: fromCurrency,

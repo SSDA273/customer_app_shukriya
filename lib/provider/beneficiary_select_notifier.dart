@@ -92,8 +92,33 @@ class BeneficiarySelectNotifier extends ChangeNotifier {
 
   num get getReceiveAmount => _receiveAmount;
 
-  set setReceiveAmount (fee){
-    _receiveAmount = (fee + _sendAmount) * _exchangeRate;
+  // ============================================
+  // ✅ NEW SETTER - Set Send Amount
+  // ============================================
+  set setSendAmount(double amount) {
+    _sendAmount = amount;
+    notifyListeners();
+  }
+
+  // ============================================
+  // ✅ NEW SETTER - Set Exchange Rate
+  // ============================================
+  set setExchangeRate(double rate) {
+    _exchangeRate = rate;
+    notifyListeners();
+  }
+
+  // ============================================
+  // ✅ FIXED SETTER - Set Receive Amount Directly
+  // Original logic: _receiveAmount = (fee + _sendAmount) * _exchangeRate;
+  // Issue: Formula was wrong - was adding fee + amount then multiplying
+  // ============================================
+  set setReceiveAmount (double amount){
+    // ORIGINAL CODE (Commented - keeping for reference):
+    // _receiveAmount = (fee + _sendAmount) * _exchangeRate;
+    
+    // ✅ FIXED: Direct assignment of the converted amount
+    _receiveAmount = amount;
     notifyListeners();
   }
 

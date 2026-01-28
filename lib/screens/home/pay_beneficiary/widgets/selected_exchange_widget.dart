@@ -42,14 +42,30 @@ class SelectedExchangeWidget extends StatelessWidget {
                 width: 30.w,
                 decoration: BoxDecoration(
                     border: Border.all(color: Color(0xFFEFEFEF)),
-                    image: DecorationImage(
-                        image: NetworkImage(
-                            "${AppAPI.baseUrl}/files?key=${selectedBeneficiary.getExchangeHouseLogo!}")),
+                    // ✅ NEW - Safe access with fallback for exchange house logo
+                    image: (selectedBeneficiary.getExchangeHouseLogo != null && selectedBeneficiary.getExchangeHouseLogo!.isNotEmpty)
+                        ? DecorationImage(
+                            image: NetworkImage(
+                                "${AppAPI.baseUrl}/files?key=${selectedBeneficiary.getExchangeHouseLogo}"),
+                            onError: (exception, stackTrace) {
+                              print('❌ Failed to load exchange house logo: $exception');
+                            },
+                          )
+                        : null,
+                    // ✅ FALLBACK - Default color when logo is missing
+                    color: (selectedBeneficiary.getExchangeHouseLogo == null || selectedBeneficiary.getExchangeHouseLogo!.isEmpty)
+                        ? ColorManager.quaternary.withOpacity(0.3)
+                        : null,
                     shape: BoxShape.circle),
+                // ✅ FALLBACK - Show icon if no logo available
+                child: (selectedBeneficiary.getExchangeHouseLogo == null || selectedBeneficiary.getExchangeHouseLogo!.isEmpty)
+                    ? const Icon(Icons.business)
+                    : null,
               ),
               kSizedW6,
               Text(
-                selectedBeneficiary.getExchangeHouseName!,
+                // ✅ NEW - Safe access with fallback for exchange house name
+                selectedBeneficiary.getExchangeHouseName ?? "Exchange House",
                 style: getBoldStyle(
                     color: ColorManager.black, fontSize: FontSize.s14),
               ),
